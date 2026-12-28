@@ -1,0 +1,136 @@
+% HAICAI 2027 submission -- Springer LNNS proceedings format (llncs.cls as distributed by the conference)
+\documentclass[runningheads,a4paper]{llncs}
+%
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+% Items the author must fill in before submission are printed in red
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+%
+\begin{document}
+%
+\title{Surviving the Filter: Optimal-Stopping Placement of Provenance Canaries for Human-Governed Enterprise LLM Use\thanks{The text of every section was drafted with Claude Opus 5.5~\cite{claude}; see Acknowledgements.}}
+\titlerunning{Surviving the Filter}
+%
+\author{Michael Koutsioumpos\inst{1}\orcidID{\TBD{ORCID}} \and Evangelos Zervas\inst{2}\orcidID{\TBD{ORCID}}}
+\authorrunning{M. Koutsioumpos and E. Zervas}
+\institute{Mediterranean College, Athens, Greece\\ \email{\TBD{e-mail}} \and Dept.\ of Electrical and Electronics Eng., University of West Attica, Egaleo, Greece\\ \email{ezervas@uniwa.gr}}
+%
+\maketitle
+%
+\begin{abstract}
+Employees often share company documents with chatbots through business accounts whose terms prohibit the use of these conversations for model training. Compliance can be investigated by inserting synthetic sentences containing unique codes, known as canaries, into selected prompts and subsequently testing whether a model has learned them. However, training-data filters may discard texts containing canaries, reducing their effectiveness. Selecting suitable texts under a limited daily budget therefore becomes an optimal-stopping problem. We propose BPAQ, an adaptive online selection rule designed to maximize canary survival without knowledge of the provider's filtering model or acceptance threshold. Across three training-data filters, BPAQ increases canary survival from 47--51\% under random placement to 97--100\%. Fine-tuning experiments also reveal a significantly stronger detectable training signal ($p=0.001$), which appears to be only partially explained by increased survival. Although the method cannot prove the absence of unauthorized training, it provides a mechanism for detecting potential violations while preserving human oversight over eligible data categories and the number of modified prompts.
+\keywords{Provenance Canaries \and Optimal Stopping \and Training Data Auditing \and Enterprise AI Governance \and Human Oversight.}
+\end{abstract}
+
+\section{Introduction}
+Employees paste company data into chatbots. In LayerX's telemetry, 77\% of users paste data into generative AI tools, and 82\% of these pastes go through accounts that their employer does not manage~\cite{layerx2025}. Leading developers train on consumer chats by default~\cite{king2025}. An organization can instead route such use through managed accounts whose terms or opt-outs exclude training. Human oversight~\cite{shneiderman2022} then requires a way to detect a provider that breaks these terms.
+
+Membership inference methods often do only slightly better than random guessing on pre-training data~\cite{duan2024}, but unique inserted sentences, called \emph{canaries}, can often be detected after training~\cite{carlini2019,wei2024}, though not always~\cite{meeus2024}. Two constraints shape their use. Each canary alters a prompt that an employee actually sends, so only a few can be added each day; and a provider that filters its training data by perplexity~\cite{wenzek2020} may discard exactly the paragraphs that carry them. We therefore ask which texts should carry a small daily budget of canaries, formulate this as an optimal-stopping problem, propose an adaptive online rule, and test it. An extended version, the code, the data and Lean~4 proofs are at \url{https://github.com/mkouts7/surviving-the-filter}.
+
+\section{Model and Optimal Placement}
+An enterprise gateway scores outgoing paragraphs before they reach the managed chatbot accounts. Selected paragraphs are assigned at random to \emph{traps}, sent with a canary, and \emph{controls}, sent unchanged; a control's canary is generated and stored but never sent. The loss $\mathcal{L}_M(X)$ of a text $X$ under a language model $M$ is its mean negative log-probability per token, and its perplexity is $e^{\mathcal{L}_M(X)}$. To detect training, the organization compares how a suspect model's loss on trap and control canaries changed over the suspected training; this needs the model's token probabilities before and after, for example from published weights or by court order. We assume: (A1)~a provider that trains on employee prompts first keeps a text $X$ only if $\mathcal{L}_M(X)\le\ln\tau$, where $M$, the cut-off $\tau$ and the kept fraction $q$ are unknown, and then trains with a next-token loss that includes the prompts~\cite{wenzek2020}; (A2)~canaries survive other preprocessing, such as removal of personal data and duplicates, and are not targeted for removal.
+
+A canary is a sentence with a unique six-character code, either generic or contextual, as in ``This account of \texttt{TOPIC} is catalogued under reference \texttt{CODE}''. In our paragraphs it raised the mean log-perplexity by 0.21--0.38 nats. The organization scores the day's $t$-th paragraph $X_t$ with its own small model, of loss $\hat{\mathcal L}$, and computes the \emph{margin} $Z_t=\ln\hat\tau-\hat{\mathcal{L}}(X_t)$ for a fixed guess $\hat\tau$ of $\tau$; a larger margin means a more fluent paragraph. Let $r(z)$ be the probability that a canary survives the filter when its paragraph has margin $z$. We assume only that $r$ is strictly increasing and that, given $Z_t$, survival does not depend on other paragraphs.
+
+\begin{lemma}\label{lem:inv}
+If $\varphi$ is strictly increasing, then $|\{u\in\mathcal{W}: z_u<z_t\}|=|\{u\in\mathcal{W}: \varphi(z_u)<\varphi(z_t)\}|$ for every finite index set $\mathcal{W}$ and all real $z_t$ and $z_u$. Hence a rule that uses the margins only through such counts makes the same decisions whether it is given $Z_t$, $Z_t+c$ (another guess $\hat\tau$) or $r(Z_t)$.
+\end{lemma}
+
+\noindent\textbf{Problem (P).} The margins $Z_1,\dots,Z_N$ of a day's $N$ paragraphs are i.i.d.\ and arrive one at a time. At time $t$ the gateway must decide, without recall, whether to add a canary, and it must add exactly $K\le N$ in all, so as to maximize $\mathbb{E}\sum_{t\in\mathcal{S}}r(Z_t)$, where $\mathcal{S}$ is the set of times at which a canary is added. Let $n_t=N-t+1$ be the number of paragraphs left and $b_t$ the number of canaries left.
+
+\begin{theorem}[Derman, Lieberman and Ross~\cite{derman1972}]\label{thm:dlr}
+Let $Y\overset{d}{=}r(Z_1)$, $v_n(0)=0$, $v_n(n)=n\,\mathbb{E}Y$ and $v_n(b)=\mathbb{E}\max\{Y+v_{n-1}(b-1),\,v_{n-1}(b)\}$ for $1\le b<n$. Then $v_N(K)$ is the value of (P), attained by adding a canary at time $t$ if and only if $b_t\ge1$ and either $b_t=n_t$ or $r(Z_t)\ge v_{n_t-1}(b_t)-v_{n_t-1}(b_t-1)$.
+\end{theorem}
+Here $v_n(b)$ is the largest expected number of survivors when $n$ paragraphs and $b$ canaries remain. This DLR rule needs $r$ and the law of $Z_t$, which are unknown and change from day to day, so it serves only as a benchmark. A simpler rule adds a canary if and only if $F(Z_t)\ge1-b_t/n_t$, where $F$ is the distribution function of $Z_t$: take the paragraph if its margin lies in the top fraction $b_t/n_t$ of what remains. By Lemma~\ref{lem:inv} it needs neither $r$ nor $\hat\tau$; its expected shortfall against the best $K$ in hindsight grows only like $\log N$~\cite{bray2025}, whereas rules that ignore $b_t$ and $n_t$ can lose order $\sqrt N$~\cite{arlotto2019}. Since $F$ is unknown, we estimate it from the day's recent paragraphs.
+
+\begin{definition}[BPAQ]\label{def:bpaq}
+Let $\mathcal{W}_t$ hold the indices of the day's paragraphs that arrived before $t$, at most the 300 most recent. The \emph{budget-paced adaptive quantile} rule adds a canary at time $t$ if and only if either $b_t=n_t$, or $b_t\ge1$, $t>10$ and $|\{u\in\mathcal{W}_t: Z_u<Z_t\}|/|\mathcal{W}_t|\ge1-b_t/n_t$.
+\end{definition}
+
+\noindent\textbf{Audit.} Let $\Delta_i$ be the change in the suspect model's loss on canary $i$, given its paragraph, over the suspected training. The audit statistic is $A=\bar\Delta_T-\bar\Delta_C$, the difference of the mean changes of traps and controls, and the \emph{trace ratio} $e^{A}$ compares their geometric-mean perplexity changes. A value below 1 is evidence that marked text was trained on; a value of 1 or more does not show that no training took place.
+
+\begin{proposition}[dilution]\label{prop:dil}
+Let $\Delta_i=\mu+hH_i+\delta H^{\kappa}_i+\varepsilon_i$, where $H_i=1$ if the paragraph of canary $i$ passed the filter and was trained on, $H^{\kappa}_i=H_i$ for traps and $0$ for controls, $h$ and $\delta$ are the effects of training on the paragraph and on the canary, the $H_i$ are independent with mean $s$ for traps and $s_c$ for controls, and the $\varepsilon_i$ are i.i.d.\ with mean $0$ and variance $\sigma^2$, independent of the $H_i$. Then
+\begin{equation}\label{eq:EA}
+\mathbb{E}A=s\,\delta+(s-s_c)\,h .
+\end{equation}
+If $h=0$, a one-sided normal test at level $\alpha$ needs about $m$ traps and $m$ controls for power $1-\beta$, where, with $\xi_p=\Phi^{-1}(1-p)$,
+\begin{equation}\label{eq:ms}
+m(s)=\frac{(\xi_\alpha+\xi_\beta)^2\,\bigl(2\sigma^2+s(1-s)\delta^2\bigr)}{s^2\delta^2}\ \ge\ \frac{m(1)}{s^2}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+$\mathbb{E}\Delta_i$ is $\mu+s(h+\delta)$ for traps and $\mu+s_ch$ for controls. If $h=0$, $\operatorname{Var}\Delta_i$ is $\sigma^2+s(1-s)\delta^2$ for traps and $\sigma^2$ for controls, and the normal approximation gives \eqref{eq:ms}; the bound uses $s(1-s)\delta^2\ge0$.
+\end{proof}
+A removed trap acts like a removed control and dilutes the effect, much as non-compliance does in a clinical trial~\cite{freedman1990}: if only half of the traps survive, at least four times as many are needed. If training on a paragraph changes its canary's loss even when the canary is not trained on ($h\ne0$), the term $(s-s_c)h$ can hide a trace or mimic one.
+
+\section{Experiments}
+Paragraphs of at least 35 words from WikiText-2~\cite{merity2017}, cut to 200 tokens, were scored by Qwen2.5-0.5B~\cite{qwen2024}, with $\ln\hat\tau$ at the 70\% quantile of its losses on each stream (a simulated day). The provider's filter was GPT-2~\cite{radford2019}, SmolLM2-360M~\cite{allal2025} or Pythia-410M~\cite{biderman2023} (rank correlations 0.74, 0.93 and 0.81 with the organization's scores) and kept the fraction $q$ of a stream with the lowest perplexity. Pre-specified tests were written into the code before each run but not publicly registered. Unless stated otherwise, $p$-values are one-sided, per canary.
+
+\subsubsection{Absorption (Exp.~1--3).} Without a filter, Qwen2.5-1.5B was fine-tuned with LoRA~\cite{hu2022} (rank 8, 3 epochs) on streams with canaries. The trace ratios were 0.925--0.997, and neither placement, canary type nor position had a detectable effect (two-sided, all unadjusted $p\ge0.10$).
+
+\subsubsection{Survival (Exp.~4).} Three streams of 1,600 paragraphs each received $K{=}30$ contextual canaries, and each filter kept $q{=}70\%$. Only 47--51\% of randomly placed canaries survived, against 97--100\% of BPAQ's (Table~\ref{tab:surv}), and BPAQ beat each of 2,000 random placements under every filter (Holm-adjusted $p{=}0.0015$, the smallest possible). Over other canary types and positions, $q{=}50\%$ or $90\%$, and $K{=}100$, the gap ranged from 17 to 77 percentage points. With $h{=}0$ and the absorption of Exp.~1, a one-sided test at level 0.05 with power 0.8 needs 670 traps under random placement and 147 under BPAQ, a ratio of 4.6; \eqref{eq:ms} gives 4.3.
+
+\begin{table}[tb]
+\centering
+\caption{Exp.~4: percentage of canaries kept ($q{=}70\%$, $K{=}30$). The fixed threshold and DLR, with the margin in place of $r$, were fitted on the previous day; top $K$: the $K$ largest margins in hindsight.}\label{tab:surv}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Provider filter & Random & Fixed thr. & DLR & BPAQ & Top $K$ \\ \midrule
+GPT-2 & 50.5 & 85.6 & 94.4 & 96.7 & 95.6 \\
+SmolLM2-360M & 50.3 & 94.4 & 100.0 & 100.0 & 100.0 \\
+Pythia-410M & 47.0 & 88.9 & 95.6 & 97.8 & 97.8 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Audit with the filter in the loop (Exp.~5).} Five new streams were each split at random into halves; in one BPAQ chose 200 paragraphs, in the other random selection did, and in each a random 100 of these received a canary, the rest serving as controls. GPT-2 kept 70\% of each stream, and Qwen2.5-1.5B was fine-tuned on the 1,120 texts that passed (4 epochs, rank 16). Of BPAQ's traps 87.6\% survived, of random placement's 49.2\%. The trace ratio was 0.86 for BPAQ ($p{<}10^{-4}$) and 0.99 for random placement ($p{=}0.34$). The pre-specified comparison, a permutation test within runs, gave a ratio of trace ratios of 0.87 ($p{=}0.001$), and BPAQ had the stronger trace in all five runs (post hoc sign test, $p{=}0.031$). Post hoc, survival accounts for 20--50\% of the gap and the $h$ term of \eqref{eq:EA} for 15\%; the rest reflects a larger absorption in BPAQ's paragraphs (two-sided $p{=}0.04$; $p{=}0.11$ pre-specified), which may not carry over to other model families.
+
+\subsubsection{Limitations.} Our filters are small neural models, not CCNet's $n$-gram model~\cite{wenzek2020}, and some providers also remove the most fluent texts, which BPAQ prefers. WikiText is unlike workplace prompts, one model family both scored and was fine-tuned, and LoRA on a small corpus favours detection.
+
+\section{Human Governance and Ethics}
+The rule decides where canaries go; people decide everything that involves values. A steward, an accountable manager, sets $K$, which caps how many prompts are altered, and decides which data may be marked and how long texts are kept; where labour law requires it, employee representatives decide with the steward (cf.\ Art.~88 GDPR~\cite{gdpr}). The data-protection officer advises but does not decide (Art.~38(6)~\cite{xfab}). A trace shows that marked text was probably trained on, but not by which route, since a paragraph pasted into a personal account leaves the same trace; the steward acts with legal counsel and does not try to identify employees.
+
+Because the gateway monitors chatbot use, it needs a lawful basis, and consent is rarely valid at work~\cite{wp29}. Legitimate interest (Art.~6(1)(f)) requires that marking be necessary, after blocking, redaction and the no-training commitment itself have been considered, and that employees' interests do not override it; an impact assessment (Art.~35) is likely mandatory. Employees are told in advance what is scored, marked and stored, and of their right to object (Arts.~13, 21), which exempts their prompts. They see each canary before sending and may delete it; the paragraph then still counts as a trap (intention to treat). Only trap and control paragraphs are stored, encrypted and without author identifiers. The AI component only chooses paragraphs and is not meant to evaluate workers (AI Act~\cite{euaiact2024}, Annex~III point~4(b)), and audit results are never used to assess individuals. Non-native writers tend to produce text of lower perplexity~\cite{liang2023}, so BPAQ may mark their prompts more often; a daily cap per writer limits this. A third party timestamps salted hashes of the canaries, and results can be compared with the training-data summaries that providers of general-purpose models must publish (Art.~53(1)(d) AI Act). A method that picks texts likely to pass quality filters could also aid data poisoning.
+
+\section{Conclusion}
+Under (A1)--(A2), placement matters: nearly all of BPAQ's canaries survived the filter, against about half under random placement, and after fine-tuning BPAQ's trace was stronger. The steward decides what and how much may be marked; BPAQ decides where.
+
+\subsubsection*{Acknowledgements and Disclosures.} The authors have no competing interests. Claude Opus 5.5~\cite{claude} drafted and revised all sections, searched the literature and wrote the code; \TBD{other tools}. The authors directed the study, ran the experiments and take full responsibility. Lemma~\ref{lem:inv} and the algebra of Proposition~\ref{prop:dil} were machine-checked in Lean~4. All materials are in the repository of Sect.~1.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{allal2025} Allal, L.B., et al.: SmolLM2: When smol goes big. arXiv:2502.02737 (2025)
+\bibitem{claude} Anthropic: Claude Opus 5.5 [LLM] (2026). \url{https://www.anthropic.com}
+\bibitem{arlotto2019} Arlotto, A., Gurvich, I.: Uniformly bounded regret in the multisecretary problem. Stoch. Syst. \textbf{9}(3), 231--260 (2019)
+\bibitem{wp29} Article 29 Working Party: Opinion 2/2017 on data processing at work (2017)
+\bibitem{biderman2023} Biderman, S., et al.: Pythia: A suite for analyzing large language models across training and scaling. In: ICML, pp. 2397--2430 (2023)
+\bibitem{bray2025} Bray, R.L.: Logarithmic regret in multisecretary and online linear programs with continuous valuations. Oper. Res. \textbf{73}(4), 2188--2203 (2025)
+\bibitem{carlini2019} Carlini, N., et al.: The secret sharer: Evaluating and testing unintended memorization in neural networks. In: USENIX Security (2019)
+\bibitem{xfab} CJEU: X-FAB Dresden, C-453/21, ECLI:EU:C:2023:79 (2023)
+\bibitem{derman1972} Derman, C., Lieberman, G.J., Ross, S.M.: A sequential stochastic assignment problem. Manag. Sci. \textbf{18}(7), 349--355 (1972)
+\bibitem{duan2024} Duan, M., et al.: Do membership inference attacks work on large language models? In: COLM (2024)
+\bibitem{gdpr} EU: Regulation (EU) 2016/679 (GDPR). OJ L 119 (2016)
+\bibitem{euaiact2024} EU: Regulation (EU) 2024/1689 (Artificial Intelligence Act), as amended by Regulation (EU) 2026/1744. OJ L (2024, 2026)
+\bibitem{freedman1990} Freedman, L.S.: The effect of partial noncompliance on the power of a clinical trial. Control. Clin. Trials \textbf{11}, 157--168 (1990)
+\bibitem{hu2022} Hu, E.J., et al.: LoRA: Low-rank adaptation of large language models. ICLR (2022)
+\bibitem{king2025} King, J., et al.: User privacy and large language models: An analysis of frontier developers' privacy policies. In: AIES (2025)
+\bibitem{layerx2025} LayerX: The LayerX Enterprise AI \& SaaS Data Security Report 2025 (2025)
+\bibitem{liang2023} Liang, W., et al.: GPT detectors are biased against non-native English writers. Patterns \textbf{4}(7), 100779 (2023)
+\bibitem{meeus2024} Meeus, M., et al.: Copyright traps for large language models. In: ICML (2024)
+\bibitem{merity2017} Merity, S., et al.: Pointer sentinel mixture models. In: ICLR (2017)
+\bibitem{qwen2024} Qwen Team: Qwen2.5 technical report. arXiv:2412.15115 (2024)
+\bibitem{radford2019} Radford, A., et al.: Language models are unsupervised multitask learners (2019)
+\bibitem{shneiderman2022} Shneiderman, B.: Human-Centered AI. Oxford University Press (2022)
+\bibitem{wei2024} Wei, J.T.Z., et al.: Proving membership in LLM pretraining data via data watermarks. In: Findings of ACL, pp. 13306--13320 (2024)
+\bibitem{wenzek2020} Wenzek, G., et al.: CCNet: Extracting high quality monolingual datasets from web crawl data. In: LREC, pp. 4003--4012 (2020)
+\end{thebibliography}
+\end{document}

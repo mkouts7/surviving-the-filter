@@ -1,0 +1,20 @@
+seeds: 5 | items per seed: 400 | fine-tune: 4 epochs, lr 0.0003, LoRA r=16 on ['q_proj', 'k_proj', 'v_proj', 'o_proj']
+minutes per seed: [24.1, 23.6, 23.4, 23.4, 23.4] | kept per seed: [1120, 1120, 1120, 1120, 1120]
+
+Survival of traps under the provider's filter: BPAQ 87.6% | Random 49.2%
+
+==================== WHOLE CANARY (primary) ====================
+Audit effect, BPAQ   (all 500 sent traps): A = -0.1550 nats, RPD_norm = 0.856, one-sided p = 5.0e-05, traps for 80% power ~ 138
+Audit effect, Random (all 500 sent traps): A = -0.0132 nats, RPD_norm = 0.987, one-sided p = 3.4e-01, traps for 80% power ~ 18277
+H6  A_BPAQ - A_Random = -0.1417 nats, one-sided p = 1.1e-03   <- primary test
+H7  absorption per trained trap: BPAQ -0.1882, Random -0.1027 nats; difference -0.0855, two-sided p = 0.11; ratio BPAQ/Random 1.83 [95% bootstrap 0.84, 6.54]; advantage lost below 0.56
+H8  filtered traps vs controls: +0.0706 nats, two-sided p = 0.03 | surviving traps vs controls: -0.1564 nats, one-sided p = 5.0e-05
+Predicted vs observed audit effect (A = survival x absorption of surviving traps): BPAQ -0.1370 vs -0.1550, Random -0.0769 vs -0.0132
+
+==================== CODE TOKENS (secondary) ====================
+Audit effect, BPAQ   (all 500 sent traps): A = -0.1563 nats, RPD_norm = 0.855, one-sided p = 1.1e-03, traps for 80% power ~ 302
+Audit effect, Random (all 500 sent traps): A = +0.0055 nats, RPD_norm = 1.006, one-sided p = 5.5e-01, traps for 80% power ~ inf
+H6  A_BPAQ - A_Random = -0.1618 nats, one-sided p = 8.7e-03
+H7  absorption per trained trap: BPAQ -0.1718, Random -0.0257 nats; difference -0.1461, two-sided p = 0.07; ratio BPAQ/Random 6.69 [95% bootstrap -43.95, 41.27]; advantage lost below 0.56
+H8  filtered traps vs controls: -0.0022 nats, two-sided p = 0.97 | surviving traps vs controls: -0.1105 nats, one-sided p = 2.1e-03
+Predicted vs observed audit effect (A = survival x absorption of surviving traps): BPAQ -0.0968 vs -0.1563, Random -0.0544 vs +0.0055

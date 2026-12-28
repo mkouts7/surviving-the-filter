@@ -1,0 +1,60 @@
+
+===== sfx: mean change (after-before) by group, per seed  [n] =====
+  trap kept (canary trained)                   -3.864[144]  -3.721[133]  -3.788[136]  -3.669[137]  -3.760[134]   mean -3.760
+  trap filtered (nothing trained)              -3.678[56]  -3.507[67]  -3.523[64]  -3.513[63]  -3.446[66]   mean -3.533
+  ctrl host kept (host trained, canary not)    -3.693[172]  -3.557[174]  -3.603[162]  -3.624[178]  -3.616[174]   mean -3.619
+  ctrl host filtered (nothing trained)         -3.424[28]  -3.385[26]  -3.633[38]  -3.580[22]  -3.508[26]   mean -3.506
+  canary absorption: trap kept - ctrl host kept              -0.1417 nats, two-sided p = 0.000
+  H8 like-for-like: trap filtered - ctrl host filtered       -0.0274 nats, two-sided p = 0.590
+  host training effect: ctrl host kept - ctrl host filtered  -0.1127 nats, two-sided p = 0.015
+
+===== code: mean change (after-before) by group, per seed  [n] =====
+  trap kept (canary trained)                   -2.225[144]  -2.171[133]  -2.172[136]  -2.156[137]  -2.160[134]   mean -2.177
+  trap filtered (nothing trained)              -2.208[56]  -2.026[67]  -2.090[64]  -1.998[63]  -2.020[66]   mean -2.069
+  ctrl host kept (host trained, canary not)    -2.179[172]  -2.013[174]  -2.047[162]  -2.050[178]  -2.127[174]   mean -2.083
+  ctrl host filtered (nothing trained)         -1.746[28]  -1.901[26]  -2.019[38]  -2.131[22]  -2.030[26]   mean -1.965
+  canary absorption: trap kept - ctrl host kept              -0.0936 nats, two-sided p = 0.019
+  H8 like-for-like: trap filtered - ctrl host filtered       -0.1031 nats, two-sided p = 0.180
+  host training effect: ctrl host kept - ctrl host filtered  -0.1177 nats, two-sided p = 0.100
+controls whose host paragraph was kept (trained): BPAQ 96.0%, Random 76.0%
+
+--- sfx ---
+  clean absorption per trained canary, BPAQ  : per seed -0.247 -0.235 -0.187 -0.037 -0.226 | mean -0.1862
+  clean absorption per trained canary, Random: per seed -0.056 -0.060 -0.163 -0.067 -0.021 | mean -0.0734
+  difference BPAQ - Random -0.1128, two-sided p = 0.04; ratio 2.54 [95% -10.31, 18.53]
+  among canary-trained traps: Spearman(host log-ppl, absorption) = +0.114, p = 0.003 (positive = smoother hosts absorb more)
+  audit effect per seed (BPAQ / Random): 101: -0.237/-0.076  102: -0.215/-0.015  103: -0.142/-0.048  104: -0.008/+0.007  105: -0.173/+0.066
+
+--- code ---
+  clean absorption per trained canary, BPAQ  : per seed -0.111 -0.247 -0.228 -0.097 -0.159 | mean -0.1684
+  clean absorption per trained canary, Random: per seed +0.025 -0.045 +0.054 -0.130 +0.176 | mean +0.0160
+  difference BPAQ - Random -0.1844, two-sided p = 0.03; ratio -10.53 [95% -41.52, 43.08]
+  among canary-trained traps: Spearman(host log-ppl, absorption) = +0.045, p = 0.239 (positive = smoother hosts absorb more)
+  audit effect per seed (BPAQ / Random): 101: -0.097/-0.106  102: -0.253/+0.005  103: -0.193/-0.015  104: -0.096/+0.001  105: -0.142/+0.143
+
+additive model (whole canary): host trained h = -0.094 (se 0.030), canary trained c = -0.091 (se 0.037), extra c in BPAQ hosts = -0.078 (se 0.041)
+
+A_BPAQ - A_Random, 95% bootstrap interval: [-0.233, -0.053] nats
+runs in which the BPAQ audit effect is more negative: 5 of 5
+
+Proposition 1 in sample (h pooled over arms): h_hat = -0.1127
+  BPAQ   s=0.876 s_c=0.960 delta_hat=-0.1862 -> s*delta+(s-s_c)*h = -0.1536; observed A = -0.1550
+  Random s=0.492 s_c=0.760 delta_hat=-0.0734 -> s*delta+(s-s_c)*h = -0.0059; observed A = -0.0132
+
+per-run A_BPAQ - A_Random: 101 -0.161 102 -0.200 103 -0.094 104 -0.015 105 -0.239
+  mean -0.142, sd 0.089; exact sign test (one-sided) p = 0.0312; paired t-test (one-sided) p = 0.0118
+  per-run A, BPAQ: one-sample t-test (one-sided, A < 0) p = 0.0092
+  per-run A, Random: one-sample t-test (one-sided, A < 0) p = 0.3075
+  delta held at the Random value -0.073: Proposition 1 gives a gap of -0.0489, 35% of the observed -0.1417
+  delta held at the BPAQ value -0.186: Proposition 1 gives a gap of -0.0922, 65% of the observed -0.1417
+  delta at the Random value: survival term (s_B - s_R)*delta = -0.0282 (20% of the gap); h term = -0.0207 (15%)
+  delta at the BPAQ value: survival term (s_B - s_R)*delta = -0.0715 (50% of the gap); h term = -0.0207 (15%)
+  run-level 95% t-interval of exp(A_BPAQ - A_Random): 0.78-0.97
+
+per-run audit, one-sided permutation p (A < 0):
+  run 101 BPAQ A=-0.237 p=0.002 | Random A=-0.076 p=0.173
+  run 102 BPAQ A=-0.215 p=0.001 | Random A=-0.015 p=0.409
+  run 103 BPAQ A=-0.142 p=0.034 | Random A=-0.048 p=0.243
+  run 104 BPAQ A=-0.008 p=0.463 | Random A=+0.007 p=0.537
+  run 105 BPAQ A=-0.173 p=0.007 | Random A=+0.066 p=0.823
+  runs with p < 0.05: BPAQ 4 of 5, Random 0 of 5

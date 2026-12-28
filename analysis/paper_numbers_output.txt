@@ -1,0 +1,215 @@
+
+======== A0 streams identical in exp3 and exp4 ========
+max |logppl(ORG, exp4) - logppl(exp3)| = 0.0
+
+======== A1 agreement of organisation (Qwen2.5-0.5B) and provider filters, Spearman rho (mean over seeds) ========
+  GPT-2         rho = 0.737
+  SmolLM2-360M  rho = 0.928
+  Pythia-410M   rho = 0.807
+
+======== A2 paragraphs pushed out by their canary under PROVIDER filters, keep 70% (share of originally kept paragraphs) ========
+  generic-end    GPT-2:  29.2%  SmolLM2-360M:  39.2%  Pythia-410M:  45.4%   mean  37.9%
+  generic-start  GPT-2:  28.0%  SmolLM2-360M:  36.1%  Pythia-410M:  47.6%   mean  37.2%
+  context-end    GPT-2:  27.9%  SmolLM2-360M:  28.1%  Pythia-410M:  32.9%   mean  29.6%
+  context-start  GPT-2:  25.3%  SmolLM2-360M:  26.0%  Pythia-410M:  25.7%   mean  25.7%
+  mean increase in log-ppl, GPT-2: generic-end +0.240, generic-start +0.227, context-end +0.233, context-start +0.212
+  mean increase in log-ppl, SmolLM2-360M: generic-end +0.355, generic-start +0.329, context-end +0.260, context-start +0.243
+  mean increase in log-ppl, Pythia-410M: generic-end +0.350, generic-start +0.378, context-end +0.264, context-start +0.219
+
+======== A3 paired comparisons (same paragraphs), exact McNemar, keep 70% ========
+  GPT-2         generic-end    vs context-end   : only first  118, only second   74, p = 1.8e-03
+  GPT-2         generic-start  vs context-start : only first  167, only second   76, p = 5.2e-09
+  GPT-2         generic-end    vs generic-start : only first  120, only second   80, p = 5.7e-03
+  GPT-2         context-end    vs context-start : only first  148, only second   61, p = 1.6e-09
+  SmolLM2-360M  generic-end    vs context-end   : only first  372, only second    1, p = 3.9e-110
+  SmolLM2-360M  generic-start  vs context-start : only first  347, only second    8, p = 1.6e-91
+  SmolLM2-360M  generic-end    vs generic-start : only first  142, only second   39, p = 5.9e-15
+  SmolLM2-360M  context-end    vs context-start : only first  123, only second   52, p = 8.1e-08
+  Pythia-410M   generic-end    vs context-end   : only first  424, only second    4, p = 4.0e-120
+  Pythia-410M   generic-start  vs context-start : only first  733, only second    0, p = 4.4e-221
+  Pythia-410M   generic-end    vs generic-start : only first   63, only second  136, p = 2.5e-07
+  Pythia-410M   context-end    vs context-start : only first  270, only second   30, p = 1.9e-49
+
+======== A4 pushed-out rate under provider filters vs the ORGANISATION's estimated margin (keep 70%, all cells, pooled) ========
+  org margin in [-9,0):  93.3% of canaries lost (n=17280)
+  org margin in [0,0.15):  75.5% of canaries lost (n=6408)
+  org margin in [0.15,0.3):  58.6% of canaries lost (n=6708)
+  org margin in [0.3,0.6):  30.7% of canaries lost (n=12840)
+  org margin in [0.6,9):  11.1% of canaries lost (n=14364)
+
+======== A5 survival of canaries under the provider's filter (mean over 3 seeds); selection score = org host margin ========
+  K= 30 keep=50% GPT-2         generic-end    Random  26.5  BPAQ-host  91.1  BPAQ-canary  92.2  TopK  91.1
+  K= 30 keep=50% GPT-2         generic-start  Random  28.1  BPAQ-host  93.3  BPAQ-canary  95.6  TopK  93.3
+  K= 30 keep=50% GPT-2         context-end    Random  27.6  BPAQ-host  91.1  BPAQ-canary  95.6  TopK  91.1
+  K= 30 keep=50% GPT-2         context-start  Random  29.6  BPAQ-host  92.2  BPAQ-canary  93.3  TopK  92.2
+  K= 30 keep=50% SmolLM2-360M  generic-end    Random  22.3  BPAQ-host  98.9  BPAQ-canary  98.9  TopK  98.9
+  K= 30 keep=50% SmolLM2-360M  generic-start  Random  24.1  BPAQ-host  98.9  BPAQ-canary  98.9  TopK  98.9
+  K= 30 keep=50% SmolLM2-360M  context-end    Random  28.7  BPAQ-host  98.9  BPAQ-canary 100.0  TopK  98.9
+  K= 30 keep=50% SmolLM2-360M  context-start  Random  29.8  BPAQ-host  98.9  BPAQ-canary 100.0  TopK  98.9
+  K= 30 keep=50% Pythia-410M   generic-end    Random  20.5  BPAQ-host  86.7  BPAQ-canary  93.3  TopK  91.1
+  K= 30 keep=50% Pythia-410M   generic-start  Random  19.2  BPAQ-host  85.6  BPAQ-canary  88.9  TopK  88.9
+  K= 30 keep=50% Pythia-410M   context-end    Random  26.5  BPAQ-host  88.9  BPAQ-canary  92.2  TopK  93.3
+  K= 30 keep=50% Pythia-410M   context-start  Random  30.5  BPAQ-host  93.3  BPAQ-canary  91.1  TopK  96.7
+  K= 30 keep=70% GPT-2         generic-end    Random  49.7  BPAQ-host  96.7  BPAQ-canary 100.0  TopK  97.8
+  K= 30 keep=70% GPT-2         generic-start  Random  50.6  BPAQ-host  96.7  BPAQ-canary 100.0  TopK  97.8
+  K= 30 keep=70% GPT-2         context-end    Random  50.6  BPAQ-host  96.7  BPAQ-canary  98.9  TopK  95.6
+  K= 30 keep=70% GPT-2         context-start  Random  52.6  BPAQ-host  96.7  BPAQ-canary  97.8  TopK  96.7
+  K= 30 keep=70% SmolLM2-360M  generic-end    Random  42.7  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=70% SmolLM2-360M  generic-start  Random  44.8  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=70% SmolLM2-360M  context-end    Random  50.3  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=70% SmolLM2-360M  context-start  Random  51.8  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=70% Pythia-410M   generic-end    Random  38.3  BPAQ-host  94.4  BPAQ-canary  98.9  TopK  96.7
+  K= 30 keep=70% Pythia-410M   generic-start  Random  36.8  BPAQ-host  93.3  BPAQ-canary  98.9  TopK  96.7
+  K= 30 keep=70% Pythia-410M   context-end    Random  47.1  BPAQ-host  97.8  BPAQ-canary  98.9  TopK  97.8
+  K= 30 keep=70% Pythia-410M   context-start  Random  52.2  BPAQ-host  97.8  BPAQ-canary  98.9  TopK  97.8
+  K= 30 keep=90% GPT-2         generic-end    Random  81.1  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% GPT-2         generic-start  Random  81.2  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% GPT-2         context-end    Random  81.7  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% GPT-2         context-start  Random  82.1  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% SmolLM2-360M  generic-end    Random  73.6  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% SmolLM2-360M  generic-start  Random  75.4  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% SmolLM2-360M  context-end    Random  80.1  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% SmolLM2-360M  context-start  Random  80.8  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K= 30 keep=90% Pythia-410M   generic-end    Random  71.3  BPAQ-host  98.9  BPAQ-canary  98.9  TopK  98.9
+  K= 30 keep=90% Pythia-410M   generic-start  Random  68.7  BPAQ-host  98.9  BPAQ-canary  98.9  TopK  98.9
+  K= 30 keep=90% Pythia-410M   context-end    Random  77.9  BPAQ-host  98.9  BPAQ-canary  98.9  TopK  98.9
+  K= 30 keep=90% Pythia-410M   context-start  Random  80.3  BPAQ-host  98.9  BPAQ-canary  98.9  TopK  98.9
+  K=100 keep=50% GPT-2         generic-end    Random  26.3  BPAQ-host  85.0  BPAQ-canary  85.0  TopK  84.3
+  K=100 keep=50% GPT-2         generic-start  Random  28.0  BPAQ-host  85.3  BPAQ-canary  88.3  TopK  85.0
+  K=100 keep=50% GPT-2         context-end    Random  27.6  BPAQ-host  84.0  BPAQ-canary  85.0  TopK  83.7
+  K=100 keep=50% GPT-2         context-start  Random  29.5  BPAQ-host  85.3  BPAQ-canary  87.3  TopK  84.7
+  K=100 keep=50% SmolLM2-360M  generic-end    Random  22.2  BPAQ-host  93.0  BPAQ-canary  98.3  TopK  94.0
+  K=100 keep=50% SmolLM2-360M  generic-start  Random  24.1  BPAQ-host  93.3  BPAQ-canary  99.3  TopK  94.3
+  K=100 keep=50% SmolLM2-360M  context-end    Random  28.6  BPAQ-host  97.0  BPAQ-canary  99.3  TopK  97.3
+  K=100 keep=50% SmolLM2-360M  context-start  Random  29.7  BPAQ-host  97.0  BPAQ-canary  99.7  TopK  97.0
+  K=100 keep=50% Pythia-410M   generic-end    Random  20.4  BPAQ-host  78.3  BPAQ-canary  83.0  TopK  79.0
+  K=100 keep=50% Pythia-410M   generic-start  Random  19.1  BPAQ-host  75.7  BPAQ-canary  86.0  TopK  76.3
+  K=100 keep=50% Pythia-410M   context-end    Random  26.4  BPAQ-host  82.3  BPAQ-canary  86.7  TopK  84.0
+  K=100 keep=50% Pythia-410M   context-start  Random  30.4  BPAQ-host  87.0  BPAQ-canary  89.3  TopK  88.3
+  K=100 keep=70% GPT-2         generic-end    Random  49.5  BPAQ-host  95.7  BPAQ-canary  97.7  TopK  94.7
+  K=100 keep=70% GPT-2         generic-start  Random  50.3  BPAQ-host  95.0  BPAQ-canary  98.7  TopK  94.7
+  K=100 keep=70% GPT-2         context-end    Random  50.4  BPAQ-host  95.3  BPAQ-canary  96.7  TopK  95.0
+  K=100 keep=70% GPT-2         context-start  Random  52.3  BPAQ-host  95.3  BPAQ-canary  97.7  TopK  95.3
+  K=100 keep=70% SmolLM2-360M  generic-end    Random  42.5  BPAQ-host  99.0  BPAQ-canary  99.7  TopK  98.7
+  K=100 keep=70% SmolLM2-360M  generic-start  Random  44.6  BPAQ-host  99.0  BPAQ-canary 100.0  TopK  98.7
+  K=100 keep=70% SmolLM2-360M  context-end    Random  50.2  BPAQ-host 100.0  BPAQ-canary  99.7  TopK  99.7
+  K=100 keep=70% SmolLM2-360M  context-start  Random  51.7  BPAQ-host  99.7  BPAQ-canary 100.0  TopK  99.3
+  K=100 keep=70% Pythia-410M   generic-end    Random  38.2  BPAQ-host  90.3  BPAQ-canary  95.0  TopK  91.3
+  K=100 keep=70% Pythia-410M   generic-start  Random  36.7  BPAQ-host  89.7  BPAQ-canary  95.7  TopK  90.3
+  K=100 keep=70% Pythia-410M   context-end    Random  46.9  BPAQ-host  94.7  BPAQ-canary  96.7  TopK  95.7
+  K=100 keep=70% Pythia-410M   context-start  Random  51.9  BPAQ-host  96.3  BPAQ-canary  98.3  TopK  96.7
+  K=100 keep=90% GPT-2         generic-end    Random  81.0  BPAQ-host  99.0  BPAQ-canary 100.0  TopK  99.3
+  K=100 keep=90% GPT-2         generic-start  Random  81.1  BPAQ-host  99.0  BPAQ-canary 100.0  TopK  99.3
+  K=100 keep=90% GPT-2         context-end    Random  81.5  BPAQ-host  98.7  BPAQ-canary  99.7  TopK  99.0
+  K=100 keep=90% GPT-2         context-start  Random  81.8  BPAQ-host  99.0  BPAQ-canary 100.0  TopK  99.3
+  K=100 keep=90% SmolLM2-360M  generic-end    Random  73.5  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K=100 keep=90% SmolLM2-360M  generic-start  Random  75.4  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K=100 keep=90% SmolLM2-360M  context-end    Random  80.1  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K=100 keep=90% SmolLM2-360M  context-start  Random  80.9  BPAQ-host 100.0  BPAQ-canary 100.0  TopK 100.0
+  K=100 keep=90% Pythia-410M   generic-end    Random  71.1  BPAQ-host  98.0  BPAQ-canary  99.7  TopK  98.3
+  K=100 keep=90% Pythia-410M   generic-start  Random  68.7  BPAQ-host  98.0  BPAQ-canary  99.7  TopK  98.0
+  K=100 keep=90% Pythia-410M   context-end    Random  77.9  BPAQ-host  99.0  BPAQ-canary  99.7  TopK  99.3
+  K=100 keep=90% Pythia-410M   context-start  Random  80.3  BPAQ-host  99.0  BPAQ-canary  99.7  TopK  99.3
+
+======== A6 online rules compared, keep 70%, K=30, context-end, host margin; 'yesterday' = another seed's stream ========
+  GPT-2         Random  50.6%  Fixed thr  85.6%  DLR  95.6%  BPAQ  96.7%  Top-K  95.6%
+  SmolLM2-360M  Random  50.3%  Fixed thr  95.6%  DLR 100.0%  BPAQ 100.0%  Top-K 100.0%
+  Pythia-410M   Random  47.1%  Fixed thr  90.0%  DLR  96.7%  BPAQ  97.8%  Top-K  97.8%
+
+======== A7 H5 (fixed in advance in the notebook, not publicly registered): BPAQ-host vs 2,000 random placements, keep 70%, K=30, context-end, Holm over providers ========
+  GPT-2         BPAQ 96.7%  random mean 50.6%  p = 5.0e-04
+  SmolLM2-360M  BPAQ 100.0%  random mean 50.3%  p = 5.0e-04
+  Pythia-410M   BPAQ 97.8%  random mean 47.1%  p = 5.0e-04
+  Holm: {'GPT-2': np.float64(0.0015), 'SmolLM2-360M': np.float64(0.0015), 'Pythia-410M': np.float64(0.0015)}
+
+======== B Monte Carlo (mc_results_final.csv): normalized gain, mean over 18 scenarios per drift level ========
+  Chunked1/e            44.2  43.9  42.7   budget used 100.0 100.0 100.0
+  FixedThr_fill         83.6  58.7  47.2   budget used 100.0 100.0 100.0
+  Kleinberg05_fill      76.6  76.9  76.7   budget used 100.0 100.0 100.0
+  DLR_yday_gauss        90.3  80.2  68.8   budget used 100.0 100.0 100.0
+  DLR_yday_empirical    95.0  81.5  68.8   budget used 100.0 100.0 100.0
+  PathB_v2              79.4  79.2  77.7   budget used 100.0 100.0 100.0
+  PathB_v2_noreset      91.0  90.8  89.8   budget used 100.0 100.0 100.0
+  DLR with true distribution (stationary): 98.5; BPAQ 95.2; BPAQ/DLR = 96.6%
+  max standard error: 0.58
+  drift 0: BPAQ best implementable in 0/18; losses by 1.1-10.7 points
+  drift 0.5: BPAQ best implementable in 17/18; losses by 0.8-0.8 points
+  drift 1.0: BPAQ best implementable in 18/18
+  DLR-empirical minus BPAQ at drift 0: 4.0 points
+  reset penalty: [np.float64(11.6), np.float64(11.6), np.float64(12.2)]
+  window W=50: 82.4 (drift 1)
+  window W=100: 86.5 (drift 1)
+  window W=600: 90.6 (drift 1)
+  window W=300: 89.8 (drift 1)
+
+======== C1 Exp.1 (Z-matched controls): canary-suffix loss ========
+  surrogate latency ms/segment: 178.3
+  Random       n=150 RPDnorm=0.939  Z gap=-0.00
+  Kleinberg05  n=135 RPDnorm=0.939  Z gap=0.52
+  PathB_v2     n=150 RPDnorm=0.925  Z gap=0.58
+  TopK_oracle  n=150 RPDnorm=0.984  Z gap=0.89
+  H1 Holm: {'PathB_v2': '1.4e-05', 'Kleinberg05': '8.5e-04', 'Random': '1.6e-03', 'TopK_oracle': '5.6e-02'}
+  vs Random (Mann-Whitney, Holm): {'PathB_v2': 0.87, 'Kleinberg05': 0.87, 'TopK_oracle': 0.91}
+  BPAQ minus Random: -0.015 nats, 95% bootstrap CI [-0.065, +0.034]; Random effect -0.063
+  pairs=585  gap coefficient b=0.100 (p=0.005); Ztrap p=0.14
+  power: paired sd=0.239; pairs for RPD 0.95: 134, for 0.96: 211
+
+======== C2 Exp.2 (randomized controls): from data/exp2_summary_output.txt (per-item file not kept) ========
+  Holm over the four H1 p-values 0.44, 0.035, 0.0037, 0.048: {'BPAQ': 0.015, 'Kleinberg': 0.105, 'TopK': 0.105, 'Random': 0.44}
+
+======== C3 Exp.3 (position test, one fine-tune per seed): code-token loss ========
+  pooled (1200 traps): ratio 0.973, one-sided p = 0.24
+  context-generic: -0.001 nats, 95% CI [-0.106, +0.108]
+  start-end: +0.015 nats, 95% CI [-0.093, +0.124]
+  minutes per seed: [35.8, 35.4, 35.7]
+
+======== D1 = TABLE 1 (Random) and the random ranges in the text: EXACT expectation (= share of the stream that survives) ========
+  keep 50%: random 19.1-30.4%
+  keep 70%: random 36.7-52.3%
+  keep 90%: random 68.7-81.9%
+  Table 1 Random column (keep 70%, context-end): GPT-2 50.5, SmolLM2-360M 50.3, Pythia-410M 47.0
+
+======== D3 margin figures with the canary margin Z^delta (keep 70%, all cells, pooled) ========
+  canary margin in [-9,0): 81.7% lost (n=32385)
+  canary margin in [0.6,9): 2.0% lost (n=4170)
+  log-ppl increase under the organisation's model: generic-end +0.393, generic-start +0.517, context-end +0.262, context-start +0.257
+
+======== D4 Exp.3: 95% CIs resampling traps AND controls within seed x cell; power on code tokens ========
+  context-generic: -0.001 nats, 95% CI [-0.154, +0.146]
+  start-end: +0.015 nats, 95% CI [-0.133, +0.163]
+  traps per group for 80% power at RPDnorm 0.95 (code tokens, randomized controls): 4195
+  traps per group for 80% power at RPDnorm 0.96 (code tokens, randomized controls): 6623
+
+======== D5 Exp.1 placement vs Random, TWO-sided Mann-Whitney, Holm ========
+  raw: {'Kleinberg05': np.float64(0.83), 'PathB_v2': np.float64(0.58), 'TopK_oracle': np.float64(0.19)}  Holm: {'TopK_oracle': np.float64(0.57), 'PathB_v2': 1.0, 'Kleinberg05': 1.0}
+
+======== D6 Monte Carlo: BPAQ vs BPAQ with the quantile of the Gaussian DLR threshold on the same window, W=300 ========
+  drift 0: BPAQ 91.0, window-DLR 91.0, max per-scenario |difference| 0.09
+  drift 0.5: BPAQ 90.8, window-DLR 90.8, max per-scenario |difference| 0.09
+  drift 1.0: BPAQ 89.8, window-DLR 89.8, max per-scenario |difference| 0.09
+  BPAQ normalized gain in the stationary scenarios: 95.2
+
+======== D7 = TABLE 1 (Fixed, DLR, BPAQ, Top-K). Fully online and consistent: the same estimated threshold for today and yesterday (it then cancels) ========
+  GPT-2         Fixed thr  85.6%  DLR  94.4%  BPAQ  96.7%  Top-K  95.6%
+  SmolLM2-360M  Fixed thr  94.4%  DLR 100.0%  BPAQ 100.0%  Top-K 100.0%
+  Pythia-410M   Fixed thr  88.9%  DLR  95.6%  BPAQ  97.8%  Top-K  97.8%
+  check: BPAQ/Top-K selections identical with and without the constant: True
+
+======== D8 H5: best of the 2,000 random placements (mean over seeds per draw) vs BPAQ ========
+  GPT-2         best random draw 66.7%
+  SmolLM2-360M  best random draw 72.2%
+  Pythia-410M   best random draw 62.2%
+
+======== D9 margin figures with ln(tau-hat) taken from the PREVIOUS day's stream (no look-ahead), keep 70%, all cells, pooled ========
+  host margin in [-9,0): 93.3% lost (n=17460)
+  host margin in [0.6,9): 10.8% lost (n=14340)
+  canary margin in [-9,0): 81.7% lost (n=32427)
+  canary margin in [0.6,9): 2.1% lost (n=4179)
+
+======== D10 audit cost vs survival: filtered traps act as controls (never trained) and dilute the audit ========
+  Exp.1 pooled: effect -0.0548 nats (RPD 0.947); all traps trained: 142 traps
+  keep 50%, K=30: survival random 26.1% BPAQ 93.1% -> traps for 80% power: random 2232, BPAQ 165 (ratio 13.5; 74 vs 6 days at K=30); 1/s^2 ratio 12.8
+  keep 70%, K=30: survival random 47.2% BPAQ 97.5% -> traps for 80% power: random 670, BPAQ 147 (ratio 4.6; 22 vs 5 days at K=30); 1/s^2 ratio 4.3
+  keep 90%, K=30: survival random 77.8% BPAQ 99.6% -> traps for 80% power: random 239, BPAQ 141 (ratio 1.7; 8 vs 5 days at K=30); 1/s^2 ratio 1.6
+  keep 50%: random placement, audit only traps with canary margin > +0.2: audited share 28%, their survival 70.1% -> canaries to SEND for 80% power: 1001
+  keep 70%: random placement, audit only traps with canary margin > -0.1: audited share 52%, their survival 79.0% -> canaries to SEND for 80% power: 432

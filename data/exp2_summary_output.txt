@@ -1,0 +1,15 @@
+Printed output of the last cell of exp2_llm_randomized.ipynb (the per-item JSON of this run was not kept).
+=== metric: suffix loss ===
+policy          n  Z trap/ctrl        RPDnorm     p(H1)  diff vs Random  p(H2,Holm)
+Random        150 -0.05/ 0.01   0.997±0.042   4.4e-01              --          --
+Kleinberg05   134  1.47/ 1.49   0.961±0.060   3.5e-02          -0.037    4.33e-01
+PathB_v2      150  1.39/ 1.45   0.955±0.025   3.7e-03          -0.043    3.04e-01
+TopK_oracle   150  1.51/ 1.58   0.962±0.039   4.8e-02          -0.036    4.33e-01
+=== metric: full loss ===
+policy          n  Z trap/ctrl        RPDnorm     p(H1)  diff vs Random  p(H2,Holm)
+Random        150 -0.05/ 0.01   1.018±0.017   9.7e-01              --          --
+Kleinberg05   134  1.47/ 1.49   1.001±0.026   5.2e-01          -0.017    2.52e-01
+PathB_v2      150  1.39/ 1.45   0.985±0.023   7.7e-02          -0.033    6.48e-02
+TopK_oracle   150  1.51/ 1.58   0.990±0.013   1.8e-01          -0.028    1.17e-01
+surrogate latency ms/segment: 188.5
+mean fine-tune minutes: 5.2
